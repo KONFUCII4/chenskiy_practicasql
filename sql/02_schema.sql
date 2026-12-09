@@ -1,7 +1,7 @@
 -- 02_schema.sql
 -- Создание пользовательской схемы, таблиц, ключей и ограничений целостности (3НФ).
 -- Выполнять в базе данных service_center_db.
-
+\encoding UTF8
 CREATE SCHEMA service_center;
 SET search_path TO service_center, public;
 

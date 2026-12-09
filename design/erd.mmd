@@ -1,0 +1,68 @@
+erDiagram
+    clients {
+        bigint client_id PK
+        varchar full_name
+        varchar phone UK
+        varchar email UK
+        timestamptz created_at
+    }
+
+    devices {
+        bigint device_id PK
+        bigint client_id FK
+        varchar device_type
+        varchar brand
+        varchar model
+        varchar serial_number UK
+        text notes
+    }
+
+    employees {
+        bigint employee_id PK
+        varchar full_name
+        varchar role_title
+        varchar phone UK
+        boolean is_active
+        date hired_at
+    }
+
+    service_statuses {
+        smallint status_id PK
+        varchar code UK
+        varchar name UK
+        boolean is_final
+    }
+
+    repair_orders {
+        bigint order_id PK
+        bigint device_id FK
+        bigint employee_id FK
+        smallint status_id FK
+        timestamptz accepted_at
+        timestamptz planned_completion_at
+        timestamptz completed_at
+        text problem_description
+    }
+
+    services {
+        bigint service_id PK
+        varchar code UK
+        varchar name UK
+        numeric current_price
+        boolean is_active
+    }
+
+    order_items {
+        bigint order_item_id PK
+        bigint order_id FK
+        bigint service_id FK
+        integer quantity
+        numeric unit_price
+    }
+
+    clients ||--o{ devices : "owns (1:N)"
+    devices ||--o{ repair_orders : "has orders (1:N)"
+    employees ||--o{ repair_orders : "assigned to (1:N)"
+    service_statuses ||--o{ repair_orders : "categorized by (1:N)"
+    repair_orders ||--o{ order_items : "contains (1:N)"
+    services ||--o{ order_items : "included in (1:N)"

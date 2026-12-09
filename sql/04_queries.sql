@@ -1,6 +1,6 @@
 -- 04_queries.sql
 -- Обязательные SQL-запросы выборки Q01-Q10.
-
+\encoding UTF8
 SET search_path TO service_center, public;
 
 -- Q01: Получить активные заказы за заданный период с сортировкой по дате.

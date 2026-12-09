@@ -1,6 +1,6 @@
 -- 05_dml_transactions.sql
 -- Операции изменения данных и транзакции D01-D04.
-
+\encoding UTF8
 SET search_path TO service_center, public;
 
 -- D01: Создать заказ и связанные позиции услуг в одной транзакции с COMMIT.

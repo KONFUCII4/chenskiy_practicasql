@@ -1,0 +1,29 @@
+SET
+                                               QUERY PLAN                                                
+---------------------------------------------------------------------------------------------------------
+ Seq Scan on order_items  (cost=0.00..5.00 rows=4 width=25) (actual time=0.015..0.032 rows=2.00 loops=1)
+   Filter: (order_id = 15)
+   Rows Removed by Filter: 118
+   Buffers: shared hit=2 dirtied=1
+ Planning:
+   Buffers: shared hit=88
+ Planning Time: 1.499 ms
+ Execution Time: 0.067 ms
+(8 rows)
+
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=5.11..5.11 rows=1 width=32) (actual time=0.041..0.041 rows=0.00 loops=1)
+   Sort Key: accepted_at
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=6 dirtied=1
+   ->  Seq Scan on repair_orders  (cost=0.00..5.10 rows=1 width=32) (actual time=0.022..0.022 rows=0.00 loops=1)
+         Filter: ((accepted_at >= '2026-01-01 02:00:00+05'::timestamp with time zone) AND (accepted_at < '2026-06-01 02:00:00+05'::timestamp with time zone) AND (status_id = 2))
+         Rows Removed by Filter: 120
+         Buffers: shared hit=3 dirtied=1
+ Planning:
+   Buffers: shared hit=68 dirtied=1
+ Planning Time: 0.858 ms
+ Execution Time: 0.051 ms
+(12 rows)
+

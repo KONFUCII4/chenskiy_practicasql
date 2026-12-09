@@ -1,6 +1,6 @@
 -- 03_seed.sql
 -- Демонстрационный набор данных (вымышленные данные).
-
+\encoding UTF8
 SET search_path TO service_center, public;
 
 INSERT INTO service_statuses (code, name, is_final) VALUES
