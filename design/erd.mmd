@@ -1,68 +1,62 @@
-erDiagram
-    clients {
-        bigint client_id PK
-        varchar full_name
-        varchar phone UK
-        varchar email UK
-        timestamptz created_at
-    }
+Table clients {
+  client_id bigint [pk, increment, note: 'Идентификатор клиента']
+  full_name varchar(150) [not null]
+  phone varchar(30) [unique, not null]
+  email varchar(150) [unique]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+}
 
-    devices {
-        bigint device_id PK
-        bigint client_id FK
-        varchar device_type
-        varchar brand
-        varchar model
-        varchar serial_number UK
-        text notes
-    }
+Table devices {
+  device_id bigint [pk, increment]
+  client_id bigint [not null, ref: > clients.client_id]
+  device_type varchar(60) [not null]
+  brand varchar(80) [not null]
+  model varchar(100) [not null]
+  serial_number varchar(100) [unique, not null]
+  notes text
+}
 
-    employees {
-        bigint employee_id PK
-        varchar full_name
-        varchar role_title
-        varchar phone UK
-        boolean is_active
-        date hired_at
-    }
+Table employees {
+  employee_id bigint [pk, increment]
+  full_name varchar(150) [not null]
+  role_title varchar(80) [not null]
+  phone varchar(30) [unique, not null]
+  is_active boolean [not null, default: true]
+  hired_at date [not null, default: `CURRENT_DATE`]
+}
 
-    service_statuses {
-        smallint status_id PK
-        varchar code UK
-        varchar name UK
-        boolean is_final
-    }
+Table service_statuses {
+  status_id smallint [pk, increment]
+  code varchar(30) [unique, not null]
+  name varchar(60) [unique, not null]
+  is_final boolean [not null, default: false]
+}
 
-    repair_orders {
-        bigint order_id PK
-        bigint device_id FK
-        bigint employee_id FK
-        smallint status_id FK
-        timestamptz accepted_at
-        timestamptz planned_completion_at
-        timestamptz completed_at
-        text problem_description
-    }
+Table repair_orders {
+  order_id bigint [pk, increment]
+  device_id bigint [not null, ref: > devices.device_id]
+  employee_id bigint [not null, ref: > employees.employee_id]
+  status_id smallint [not null, ref: > service_statuses.status_id]
+  accepted_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  planned_completion_at timestamptz
+  completed_at timestamptz
+  problem_description text [not null]
+}
 
-    services {
-        bigint service_id PK
-        varchar code UK
-        varchar name UK
-        numeric current_price
-        boolean is_active
-    }
+Table services {
+  service_id bigint [pk, increment]
+  code varchar(40) [unique, not null]
+  name varchar(150) [unique, not null]
+  current_price numeric(12,2) [not null]
+  is_active boolean [not null, default: true]
+}
 
-    order_items {
-        bigint order_item_id PK
-        bigint order_id FK
-        bigint service_id FK
-        integer quantity
-        numeric unit_price
-    }
-
-    clients ||--o{ devices : "owns (1:N)"
-    devices ||--o{ repair_orders : "has orders (1:N)"
-    employees ||--o{ repair_orders : "assigned to (1:N)"
-    service_statuses ||--o{ repair_orders : "categorized by (1:N)"
-    repair_orders ||--o{ order_items : "contains (1:N)"
-    services ||--o{ order_items : "included in (1:N)"
+Table order_items {
+  order_item_id bigint [pk, increment]
+  order_id bigint [not null, ref: > repair_orders.order_id]
+  service_id bigint [not null, ref: > services.service_id]
+  quantity integer [not null, default: 1]
+  unit_price numeric(12,2) [not null]
+  
+  Note: 'Связь M:N (Заказы и Услуги)'
+}

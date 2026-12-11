@@ -1,33 +1,38 @@
-SET
                                                                 QUERY PLAN                                                                
 ------------------------------------------------------------------------------------------------------------------------------------------
- Index Scan using idx_order_items_order_id on order_items  (cost=0.29..8.32 rows=2 width=25) (actual time=0.043..0.044 rows=2.00 loops=1)
-   Index Cond: (order_id = 15)
+ Index Scan using idx_order_items_order_id on order_items  (cost=0.29..8.30 rows=1 width=33) (actual time=0.039..0.039 rows=1.00 loops=1)
+   Index Cond: (order_id = 5000)
    Index Searches: 1
    Buffers: shared hit=4 read=2
  Planning:
    Buffers: shared hit=103 read=1
- Planning Time: 1.831 ms
- Execution Time: 0.080 ms
+ Planning Time: 2.448 ms
+ Execution Time: 0.079 ms
 (8 rows)
 
-                                                                                         QUERY PLAN                                                                                         
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Sort  (cost=197.95..199.39 rows=574 width=32) (actual time=0.545..0.561 rows=577.00 loops=1)
-   Sort Key: accepted_at
-   Sort Method: quicksort  Memory: 52kB
-   Buffers: shared hit=150 read=3
-   ->  Bitmap Heap Scan on repair_orders  (cost=15.60..171.65 rows=574 width=32) (actual time=0.077..0.459 rows=577.00 loops=1)
-         Recheck Cond: ((status_id = 2) AND (accepted_at >= '2026-01-01 02:00:00+05'::timestamp with time zone) AND (accepted_at < '2026-06-01 02:00:00+05'::timestamp with time zone))
+                                                                               QUERY PLAN                                                                               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=57.84..260.57 rows=1390 width=16) (actual time=0.195..0.942 rows=1391.00 loops=1)
+   Hash Cond: (ro.status_id = ss.status_id)
+   Buffers: shared hit=145 read=9
+   ->  Bitmap Heap Scan on repair_orders ro  (cost=56.78..244.48 rows=2780 width=18) (actual time=0.169..0.688 rows=2783.00 loops=1)
+         Recheck Cond: ((accepted_at >= '2025-06-01 02:00:00+05'::timestamp with time zone) AND (accepted_at < '2025-12-01 02:00:00+05'::timestamp with time zone))
          Heap Blocks: exact=144
-         Buffers: shared hit=147 read=3
-         ->  Bitmap Index Scan on idx_repair_orders_status_accepted_at  (cost=0.00..15.46 rows=574 width=0) (actual time=0.059..0.059 rows=577.00 loops=1)
-               Index Cond: ((status_id = 2) AND (accepted_at >= '2026-01-01 02:00:00+05'::timestamp with time zone) AND (accepted_at < '2026-06-01 02:00:00+05'::timestamp with time zone))
+         Buffers: shared hit=144 read=9
+         ->  Bitmap Index Scan on idx_repair_orders_accepted_at  (cost=0.00..56.08 rows=2780 width=0) (actual time=0.150..0.150 rows=2783.00 loops=1)
+               Index Cond: ((accepted_at >= '2025-06-01 02:00:00+05'::timestamp with time zone) AND (accepted_at < '2025-12-01 02:00:00+05'::timestamp with time zone))
                Index Searches: 1
-               Buffers: shared hit=3 read=3
+               Buffers: shared read=9
+   ->  Hash  (cost=1.04..1.04 rows=2 width=2) (actual time=0.017..0.018 rows=2.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=1
+         ->  Seq Scan on service_statuses ss  (cost=0.00..1.04 rows=2 width=2) (actual time=0.011..0.011 rows=2.00 loops=1)
+               Filter: (NOT is_final)
+               Rows Removed by Filter: 2
+               Buffers: shared hit=1
  Planning:
-   Buffers: shared hit=114 read=2
- Planning Time: 1.453 ms
- Execution Time: 0.587 ms
-(16 rows)
+   Buffers: shared hit=233 read=2
+ Planning Time: 3.412 ms
+ Execution Time: 1.040 ms
+(22 rows)
 
